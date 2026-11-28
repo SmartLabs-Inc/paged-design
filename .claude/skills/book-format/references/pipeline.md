@@ -137,8 +137,8 @@ Not from the log. A book that stops paginating still writes a plausible PDF.
 
 ## After it paginates: text that is not there, and lines that are badly set
 
-Three faults leave no trace in a log, a page count or `check-layout.js`, and
-each was found by a reader before it was found by a check.
+Four faults leave no trace in a log, a page count or `check-layout.js`, and
+three of them were found by a reader before they were found by a check.
 
 **Text that never reached a page.** `report-lost-content.js --renumber` asks
 Paged.js, block by block, whether each piece of the source was laid out, laid
@@ -175,9 +175,17 @@ new stack. It marks what it sets (`data-fit="loose"`), and it leaves alone any
 paragraph somebody tracked by hand. Run it after the first hyphenation fit and
 before the last.
 
+**A word longer than the column.** `report-pdf-overflow.py book.pdf` lists
+every word whose box passes the edge of the text block. A peptide sequence, a
+URL or an identifier with nowhere to break starts where its line should and
+runs on into the margin: nothing is lost, short or clipped, so
+`report-lost-content.js` passes it. The fix is a break opportunity in the
+source (`<wbr>`, which adds no character to the text), not a hyphen: a hyphen
+inside a sequence or an identifier changes what it says.
+
 Order matters only in that every one of these changes line breaks, so the
-proof is rendered after the last of them, and `report-lost-content.js` is run
-on that proof.
+proof is rendered after the last of them, and `report-lost-content.js` and
+`report-pdf-overflow.py` are run on that proof.
 
 ## Known gaps
 
