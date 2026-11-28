@@ -330,7 +330,7 @@ h6 {
   @bottom-left {
     content: counter(page); }
   @bottom-right {
-    content: "UNCORRECTED PROOF"; }
+    content: normal; }
   @bottom-left-corner {
     content: normal; }
   @bottom-right-corner {
@@ -350,7 +350,7 @@ h6 {
   @bottom-center {
     content: string(book-title); }
   @bottom-left {
-    content: "UNCORRECTED PROOF"; }
+    content: normal; }
   @bottom-right {
     content: counter(page); }
   @bottom-left-corner {
@@ -5236,11 +5236,11 @@ blockquote {
   @bottom-center {
     content: string(h1-text, first); }
   @bottom-right {
-    content: "UNCORRECTED PROOF"; } }
+    content: normal; } }
 
 @page endmatter:right {
   @bottom-left {
-    content: "UNCORRECTED PROOF"; }
+    content: normal; }
   @bottom-center {
     content: string(book-title); }
   @bottom-right {
@@ -5508,6 +5508,10 @@ h4 {
   padding-bottom: 0;
   text-align-last: justify; }
 
+.lead-head.lead-whole {
+  text-align-last: auto;
+  padding-bottom: 9.35px; }
+
 .lead-rest {
   margin-top: 0;
   text-indent: 0;
@@ -5722,7 +5726,7 @@ a.uri,
   @bottom-center {
     content: string(h1-text, first); }
   @bottom-right {
-    content: "UNCORRECTED PROOF"; }
+    content: normal; }
   @left-top {
     content: "";
     height: 34mm;
@@ -5736,7 +5740,7 @@ a.uri,
   @top-right {
     content: string(topic-name, start); }
   @bottom-left {
-    content: "UNCORRECTED PROOF"; }
+    content: normal; }
   @bottom-center {
     content: string(book-title); }
   @bottom-right {
@@ -5745,6 +5749,20 @@ a.uri,
     content: "";
     height: 34mm;
     border-right: 7mm solid #3A3A3A; } }
+
+@page part1:first {
+  @top-left {
+    content: normal; }
+  @top-center {
+    content: normal; }
+  @top-right {
+    content: normal; }
+  @bottom-left {
+    content: normal; }
+  @bottom-center {
+    content: normal; }
+  @bottom-right {
+    content: normal; } }
 
 @page part1:blank {
   @top-left {
@@ -5781,7 +5799,7 @@ a.uri,
   @bottom-center {
     content: string(h1-text, first); }
   @bottom-right {
-    content: "UNCORRECTED PROOF"; }
+    content: normal; }
   @left-middle {
     content: "";
     height: 34mm;
@@ -5795,7 +5813,7 @@ a.uri,
   @top-right {
     content: string(topic-name, start); }
   @bottom-left {
-    content: "UNCORRECTED PROOF"; }
+    content: normal; }
   @bottom-center {
     content: string(book-title); }
   @bottom-right {
@@ -5804,6 +5822,20 @@ a.uri,
     content: "";
     height: 34mm;
     border-right: 7mm solid #4F4F4F; } }
+
+@page part2:first {
+  @top-left {
+    content: normal; }
+  @top-center {
+    content: normal; }
+  @top-right {
+    content: normal; }
+  @bottom-left {
+    content: normal; }
+  @bottom-center {
+    content: normal; }
+  @bottom-right {
+    content: normal; } }
 
 @page part2:blank {
   @top-left {
@@ -5840,7 +5872,7 @@ a.uri,
   @bottom-center {
     content: string(h1-text, first); }
   @bottom-right {
-    content: "UNCORRECTED PROOF"; }
+    content: normal; }
   @left-bottom {
     content: "";
     height: 34mm;
@@ -5854,7 +5886,7 @@ a.uri,
   @top-right {
     content: string(topic-name, start); }
   @bottom-left {
-    content: "UNCORRECTED PROOF"; }
+    content: normal; }
   @bottom-center {
     content: string(book-title); }
   @bottom-right {
@@ -5863,6 +5895,20 @@ a.uri,
     content: "";
     height: 34mm;
     border-right: 7mm solid #6E6E6E; } }
+
+@page part3:first {
+  @top-left {
+    content: normal; }
+  @top-center {
+    content: normal; }
+  @top-right {
+    content: normal; }
+  @bottom-left {
+    content: normal; }
+  @bottom-center {
+    content: normal; }
+  @bottom-right {
+    content: normal; } }
 
 @page part3:blank {
   @top-left {
@@ -5899,7 +5945,7 @@ a.uri,
   @bottom-center {
     content: string(h1-text, first); }
   @bottom-right {
-    content: "UNCORRECTED PROOF"; }
+    content: normal; }
   @left-top {
     content: "";
     height: 34mm;
@@ -5913,7 +5959,7 @@ a.uri,
   @top-right {
     content: string(topic-name, start); }
   @bottom-left {
-    content: "UNCORRECTED PROOF"; }
+    content: normal; }
   @bottom-center {
     content: string(book-title); }
   @bottom-right {
@@ -5922,6 +5968,20 @@ a.uri,
     content: "";
     height: 34mm;
     border-right: 7mm solid #9A9A9A; } }
+
+@page part4:first {
+  @top-left {
+    content: normal; }
+  @top-center {
+    content: normal; }
+  @top-right {
+    content: normal; }
+  @bottom-left {
+    content: normal; }
+  @bottom-center {
+    content: normal; }
+  @bottom-right {
+    content: normal; } }
 
 @page part4:blank {
   @top-left {
@@ -5958,7 +6018,7 @@ a.uri,
   @bottom-center {
     content: string(h1-text, first); }
   @bottom-right {
-    content: "UNCORRECTED PROOF"; }
+    content: normal; }
   @left-middle {
     content: "";
     height: 34mm;
@@ -5972,7 +6032,7 @@ a.uri,
   @top-right {
     content: string(topic-name, start); }
   @bottom-left {
-    content: "UNCORRECTED PROOF"; }
+    content: normal; }
   @bottom-center {
     content: string(book-title); }
   @bottom-right {
@@ -5981,6 +6041,20 @@ a.uri,
     content: "";
     height: 34mm;
     border-right: 7mm solid #A8A8A8; } }
+
+@page part5:first {
+  @top-left {
+    content: normal; }
+  @top-center {
+    content: normal; }
+  @top-right {
+    content: normal; }
+  @bottom-left {
+    content: normal; }
+  @bottom-center {
+    content: normal; }
+  @bottom-right {
+    content: normal; } }
 
 @page part5:blank {
   @top-left {
@@ -6017,7 +6091,7 @@ a.uri,
   @bottom-center {
     content: string(h1-text, first); }
   @bottom-right {
-    content: "UNCORRECTED PROOF"; }
+    content: normal; }
   @left-bottom {
     content: "";
     height: 34mm;
@@ -6031,7 +6105,7 @@ a.uri,
   @top-right {
     content: string(topic-name, start); }
   @bottom-left {
-    content: "UNCORRECTED PROOF"; }
+    content: normal; }
   @bottom-center {
     content: string(book-title); }
   @bottom-right {
@@ -6040,6 +6114,20 @@ a.uri,
     content: "";
     height: 34mm;
     border-right: 7mm solid #1A1A1A; } }
+
+@page part6:first {
+  @top-left {
+    content: normal; }
+  @top-center {
+    content: normal; }
+  @top-right {
+    content: normal; }
+  @bottom-left {
+    content: normal; }
+  @bottom-center {
+    content: normal; }
+  @bottom-right {
+    content: normal; } }
 
 @page part6:blank {
   @top-left {
@@ -6060,6 +6148,126 @@ a.uri,
   @right-bottom {
     content: normal;
     border-right: 0; } }
+
+.part-opener {
+  column-span: all;
+  box-sizing: border-box;
+  height: calc(254mm - 68px - 76.5px - 3mm);
+  display: flex;
+  flex-direction: column;
+  break-inside: avoid;
+  color: #FFFFFF; }
+
+.part-opener .part-emblem {
+  display: block;
+  width: 78mm;
+  height: auto;
+  margin: 4mm 0 0 0;
+  color: #FFFFFF; }
+
+.part-opener .chapter-eyebrow {
+  margin-top: auto;
+  color: rgba(255, 255, 255, 0.82); }
+
+.part-opener .part-title {
+  font-size: 62px;
+  line-height: 1.05;
+  color: #FFFFFF;
+  border-bottom: 3pt solid #FFFFFF;
+  padding-bottom: 14px;
+  margin-bottom: 6px;
+  hyphens: none; }
+
+.part-opener .part-contents li {
+  color: #FFFFFF;
+  font-size: 13px;
+  border-bottom-color: rgba(255, 255, 255, 0.3); }
+
+.pagedjs_page:has(.part-opener) .pagedjs_sheet {
+  position: relative;
+  z-index: 0;
+  overflow: hidden; }
+
+.pagedjs_page:has(.part-opener) [class*="pagedjs_margin-left"],
+.pagedjs_page:has(.part-opener) [class*="pagedjs_margin-right"] {
+  border-color: transparent !important; }
+
+.pagedjs_page:has(.part-opener-1) .pagedjs_sheet {
+  background: #3A3A3A; }
+
+.pagedjs_page:has(.part-opener-1) .pagedjs_sheet::before {
+  content: "I";
+  position: absolute;
+  z-index: -1;
+  top: -22mm;
+  right: -8mm;
+  font-family: "Windorse", "Charis SIL", Georgia, serif;
+  font-size: 190mm;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.09); }
+
+.pagedjs_page:has(.part-opener-2) .pagedjs_sheet {
+  background: #4F4F4F; }
+
+.pagedjs_page:has(.part-opener-2) .pagedjs_sheet::before {
+  content: "II";
+  position: absolute;
+  z-index: -1;
+  top: -22mm;
+  right: -8mm;
+  font-family: "Windorse", "Charis SIL", Georgia, serif;
+  font-size: 190mm;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.09); }
+
+.pagedjs_page:has(.part-opener-3) .pagedjs_sheet {
+  background: #6E6E6E; }
+
+.pagedjs_page:has(.part-opener-3) .pagedjs_sheet::before {
+  content: "III";
+  position: absolute;
+  z-index: -1;
+  top: -22mm;
+  right: -8mm;
+  font-family: "Windorse", "Charis SIL", Georgia, serif;
+  font-size: 190mm;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.09); }
+
+.pagedjs_page:has(.part-opener-4) .pagedjs_sheet {
+  background: #B0741C; }
+
+.pagedjs_page:has(.part-opener-4) .pagedjs_sheet::before {
+  content: "IV";
+  position: absolute;
+  z-index: -1;
+  top: -22mm;
+  right: -8mm;
+  font-family: "Windorse", "Charis SIL", Georgia, serif;
+  font-size: 190mm;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.09); }
+
+.pagedjs_page:has(.part-opener-5) .pagedjs_sheet {
+  background: #8E7434; }
+
+.pagedjs_page:has(.part-opener-5) .pagedjs_sheet::before {
+  content: "V";
+  position: absolute;
+  z-index: -1;
+  top: -22mm;
+  right: -8mm;
+  font-family: "Windorse", "Charis SIL", Georgia, serif;
+  font-size: 190mm;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.09); }
+
+.chapter.frontmatter,
+.chapter.contents-page {
+  page: frontmatter; }
+
+.chapter.copyright-page {
+  page: copyright; }
 
 .chapter ol li a.uri,
 .chapter ul li a.uri {
@@ -7045,7 +7253,8 @@ h4 + .standfirst,
   font-size: inherit;
   font-weight: 700;
   color: #1A1A1A;
-  white-space: nowrap; }
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums; }
 
 .index.index li {
   line-height: 12.58px;
@@ -7184,6 +7393,13 @@ h4 + .standfirst,
 .entry-whole {
   break-inside: avoid; }
 
+.keep-index {
+  break-inside: avoid; }
+
+.across {
+  column-span: all;
+  text-align-last: auto; }
+
 .references,
 .apparatus-head {
   column-span: all; }
@@ -7242,8 +7458,8 @@ p, li, dd, .standfirst {
   -webkit-hyphens: manual; }
 
 p, li, dd, .lead-rest, .standfirst {
-  orphans: 2;
-  widows: 2; }
+  orphans: 3;
+  widows: 3; }
 
 .abbrev-list {
   margin: 0 0 17px 0;
