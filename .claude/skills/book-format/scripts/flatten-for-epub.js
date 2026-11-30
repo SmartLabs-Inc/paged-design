@@ -36,6 +36,22 @@
 //                         apart from the book, so in the book they are keys,
 //                         not links; a link that goes nowhere is worse.
 //   contents              Kept as a marker only. An EPUB has real navigation.
+//   tables as pictures    With --tables image, every table that is still a
+//                         table is drawn to PNG in the print table's own
+//                         style. Kindle lays tables out itself and cannot be
+//                         told to keep one whole: it strands a header row at
+//                         the foot of a page with its rows overleaf, and
+//                         breaks a head word wherever its column runs out. A
+//                         picture is whole or it is on the next page. What
+//                         that costs is said plainly in the build's output:
+//                         the words in it cannot be searched or resized.
+//   part pages            With --part-pages <dir> holding part-1.jpg ...,
+//                         each part opens on that picture, full page: the
+//                         print opener as printed, colour, numeral and
+//                         display face included. A reflowing book has no
+//                         page to colour, so a block of colour the size of
+//                         its text is all CSS can give. The list of the
+//                         part's sections follows as live links.
 //   long directories      A two-column table of more than --list-rows rows
 //                         (default 12) is a list that print set as a table:
 //                         a name and a line about it, for a hundred and
@@ -63,6 +79,9 @@ if (args.help || !args.content || !args.out) {
     '                   Never modified.',
     '  --out <dir>      Where the flattened book goes: index.html and images/.',
     '  --no-cover       Do not draw a cover image.',
+    '  --tables image   Draw the tables that remain tables to PNG. Default: html.',
+    '  --part-pages <d> Directory of part-1.jpg, part-2.jpg ...: the print part',
+    '                   openers as pictures (see part-pages-from-pdf.py).',
     '  --list-rows <n>  Two-column tables with more rows than this become',
     '                   lists. Default 12. 0 leaves every table a table.',
     '  --isbn <n>       The ISBN of the ebook edition. The designed book prints',
@@ -167,6 +186,23 @@ function flatten (opts) {
       })
       table.replaceWith(list)
       report.lists += 1
+    })
+  }
+
+  // --- the tables that are still tables, as pictures --------------------------
+  const tables = []
+  if (opts.tableImages) {
+    document.querySelectorAll('table').forEach(function (table, i) {
+      const name = 'images/table-' + String(i + 1).padStart(2, '0') + '.png'
+      const figure = table.closest('.table-figure')
+      const caption = figure && figure.querySelector('.table-caption')
+      const first = table.querySelector('tr')
+      tables.push({ name: name, html: table.outerHTML, columns: first ? first.children.length : 1 })
+      const img = document.createElement('img')
+      img.setAttribute('src', name)
+      img.setAttribute('alt', (caption ? caption.textContent.replace(/\s+/g, ' ').trim() : 'Table') + ' (table shown as an image)')
+      img.className = 'table-art'
+      table.replaceWith(img)
     })
   }
 
@@ -286,9 +322,33 @@ function flatten (opts) {
   })
 
   // --- part openers ------------------------------------------------------------
+  const partPages = []
   document.querySelectorAll('.part-opener').forEach(function (opener) {
     const chapter = opener.closest('.chapter')
     const n = (/part-(\d+)/.exec(chapter.className) || [])[1] || '1'
+    if (opts.partPages && opts.partPages.indexOf(Number(n)) !== -1) {
+      // The print opener, as a picture. Its words are in the picture; the
+      // heading stays in the alt text and the navigation, and the section
+      // list stays as links under it.
+      const title = opener.querySelector('.part-title')
+      const eyebrow = opener.querySelector('.chapter-eyebrow')
+      const label = [eyebrow && eyebrow.textContent.trim(), title && title.textContent.trim()]
+        .filter(Boolean).join('. ')
+      const list = opener.querySelector('ol.part-contents, .part-contents')
+      const page = document.createElement('div')
+      page.className = 'part-page'
+      const img = document.createElement('img')
+      img.setAttribute('src', 'images/part-page-' + n + '.jpg')
+      img.setAttribute('alt', label)
+      img.className = 'part-page'
+      page.appendChild(img)
+      opener.className = 'part-opener-pictured part-' + n
+      while (opener.firstChild) opener.removeChild(opener.firstChild)
+      opener.appendChild(page)
+      if (list) { list.className = 'part-contents part-contents-plain'; opener.appendChild(list) }
+      partPages.push(Number(n))
+      return
+    }
     const svg = opener.querySelector('svg.part-emblem')
     if (svg) {
       const name = 'images/part-' + n + '.png'
@@ -386,6 +446,8 @@ function flatten (opts) {
     components: out,
     art: art,
     emblems: emblems,
+    tables: tables,
+    partPages: partPages,
     lang: document.documentElement.getAttribute('lang') || 'en',
     title: titlePage ? (titlePage.querySelector('h1') || {}).textContent || '' : '',
     subtitle: titlePage ? (titlePage.querySelector('.title-page-subtitle') || {}).textContent || '' : '',
@@ -421,7 +483,20 @@ function fontFaces () {
   const reader = await browser.newContext({ javaScriptEnabled: false })
   const page = await reader.newPage()
   await page.goto('file://' + source, { waitUntil: 'domcontentloaded' })
-  const book = await page.evaluate(flatten, { listRows: args['list-rows'] === undefined ? 12 : Number(args['list-rows']) })
+  // The part pages that were supplied, by number.
+  const partDir = args['part-pages'] ? path.resolve(String(args['part-pages'])) : ''
+  const partsSupplied = partDir && fs.existsSync(partDir)
+    ? fs.readdirSync(partDir).map(function (f) { return (/^part-(\d+)\.jpe?g$/i.exec(f) || [])[1] }).filter(Boolean).map(Number)
+    : []
+  if (partDir && !partsSupplied.length) {
+    console.error('--part-pages ' + partDir + ': no part-1.jpg, part-2.jpg ... in it.')
+    process.exit(1)
+  }
+  const book = await page.evaluate(flatten, {
+    listRows: args['list-rows'] === undefined ? 12 : Number(args['list-rows']),
+    tableImages: String(args.tables || 'html') === 'image',
+    partPages: partsSupplied
+  })
   await reader.close()
 
   fs.mkdirSync(path.join(outDir, 'images'), { recursive: true })
@@ -434,6 +509,41 @@ function fontFaces () {
     await easel.setContent('<style>' + faces + ' html,body{margin:0;background:#fff} #f{width:1000px;padding:20px;background:#fff} svg{display:block;width:100%;height:auto}</style><div id="f">' + figure.svg + '</div>')
     await easel.evaluate(function () { return document.fonts.ready })
     await (await easel.$('#f')).screenshot({ path: path.join(outDir, figure.name) })
+  }
+  // Tables, in the print table's dress: navy head with tracked capitals, a
+  // rule under every row, a wash on alternate rows. Wider for more columns,
+  // so that no head word has to break; nothing in a cell is hyphenated or
+  // broken inside a word, and a row is never cut because a picture is not.
+  const TABLE_CSS = faces + `
+    html,body{margin:0;background:#fff}
+    #f{padding:0;background:#fff;display:inline-block}
+    table{border-collapse:collapse;font-family:"Source Sans 3",Arial,sans-serif;font-size:15px;line-height:1.36;color:#16212B;
+      hyphens:none;-webkit-hyphens:none;word-break:normal;overflow-wrap:normal}
+    th{padding:9px 10px 8px;text-align:left;vertical-align:bottom;font-size:11.5px;font-weight:700;letter-spacing:0.08em;
+      text-transform:uppercase;color:#fff;background:#0D2035}
+    td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #C5CCD2}
+    tbody tr:nth-child(even) td{background:#EFF5F5}
+    td strong{font-weight:700}
+    sup{font-size:10px;font-weight:600;color:#137C7A;line-height:0;white-space:nowrap}
+    a{color:inherit;text-decoration:none}
+    p{margin:0}`
+  for (const table of book.tables) {
+    // As narrow as the columns allow: the picture is shown at the width of
+    // the reader's text, so a narrower drawing is larger type on the screen.
+    const width = table.columns >= 5 ? 700 : table.columns === 4 ? 620 : 540
+    await easel.setContent('<style>' + TABLE_CSS + ' table{width:' + width + 'px}</style><div id="f">' + table.html + '</div>')
+    await easel.evaluate(function () { return document.fonts.ready })
+    // A head word wider than its column would be cut by the cell: widen until none is.
+    const squeezed = await easel.evaluate(function () {
+      return Array.prototype.some.call(document.querySelectorAll('th, td'), function (c) { return c.scrollWidth > c.clientWidth + 1 })
+    })
+    if (squeezed) console.log('  NOTE ' + table.name + ': a cell is wider than its column at ' + width + 'px')
+    await (await easel.$('#f')).screenshot({ path: path.join(outDir, table.name) })
+  }
+  for (const n of book.partPages) {
+    const from = ['part-' + n + '.jpg', 'part-' + n + '.jpeg', 'part-' + n + '.JPG'].map(function (f) { return path.join(partDir, f) })
+      .filter(function (f) { return fs.existsSync(f) })[0]
+    fs.copyFileSync(from, path.join(outDir, 'images', 'part-page-' + n + '.jpg'))
   }
   for (const emblem of book.emblems) {
     await easel.setContent('<style>html,body{margin:0;background:transparent} #f{width:450px;color:#fff} svg{display:block;width:100%;height:auto}</style><div id="f">' + emblem.svg + '</div>')
@@ -512,5 +622,10 @@ function fontFaces () {
   console.log('  links to nowhere     ' + r.deadLinks + ' unlinked, text kept')
   if (isbnNote) console.log('  ISBN                 ' + isbnNote)
   if (r.lists) console.log('  tables made lists    ' + r.lists + ' (' + r.listRows + ' rows)')
+  if (book.tables.length) {
+    console.log('  tables drawn         ' + book.tables.length +
+      ' (pictures: their words cannot be searched, selected or resized by the reader)')
+  }
+  if (book.partPages.length) console.log('  part pages           ' + book.partPages.length + ' as pictures, from ' + path.relative(root, partDir))
   console.log('  figures drawn        ' + book.art.length + ', part emblems ' + book.emblems.length + (cover ? ', cover' : ''))
 })()
