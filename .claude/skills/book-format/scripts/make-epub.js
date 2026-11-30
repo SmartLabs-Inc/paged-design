@@ -271,9 +271,15 @@ parsed.forEach(function (component) {
 
   // Strip the two structural wrappers the print themes need; on screen they
   // only get in the way of the reader's own margins.
+  // The closing three go only if the opening three were there: a component
+  // that simply ends in three closing tags (a list inside a figure inside a
+  // section) lost them once, and the file was no longer XML.
   let inner = component.html
-    .replace(/^<div\b[^>]*>\s*<div>\s*<div>/, '')
-    .replace(/<\/div>\s*<\/div>\s*<\/div>\s*$/, '')
+  if (/^<div\b[^>]*>\s*<div>\s*<div>/.test(inner) && /<\/div>\s*<\/div>\s*<\/div>\s*$/.test(inner)) {
+    inner = inner
+      .replace(/^<div\b[^>]*>\s*<div>\s*<div>/, '')
+      .replace(/<\/div>\s*<\/div>\s*<\/div>\s*$/, '')
+  }
   inner = inner
     .replace(/<h6 class="run-head">[\s\S]*?<\/h6>/g, '')
     .replace(/<div class="keep-lead[^"]*">([\s\S]*?)<\/div>/g, '$1')

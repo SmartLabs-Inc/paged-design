@@ -36,6 +36,15 @@
 //                         apart from the book, so in the book they are keys,
 //                         not links; a link that goes nowhere is worse.
 //   contents              Kept as a marker only. An EPUB has real navigation.
+//   long directories      A two-column table of more than --list-rows rows
+//                         (default 12) is a list that print set as a table:
+//                         a name and a line about it, for a hundred and
+//                         sixty rows. No screen holds it, so a reader either
+//                         cuts it at the foot of every page or hands it to
+//                         a table viewer. It becomes a list, a name and its
+//                         line per item, the two column heads kept above it.
+//                         Tables with three columns or more, and short
+//                         ones, stay tables.
 //
 // It writes a new directory and never touches the book it reads.
 'use strict'
@@ -54,6 +63,8 @@ if (args.help || !args.content || !args.out) {
     '                   Never modified.',
     '  --out <dir>      Where the flattened book goes: index.html and images/.',
     '  --no-cover       Do not draw a cover image.',
+    '  --list-rows <n>  Two-column tables with more rows than this become',
+    '                   lists. Default 12. 0 leaves every table a table.',
     '  --isbn <n>       The ISBN of the ebook edition. The designed book prints',
     '                   the print edition\'s number; each format has its own,',
     '                   and this one replaces it wherever it is printed.',
@@ -74,8 +85,8 @@ if (!fs.existsSync(source)) {
 }
 
 // Runs in the browser. Returns the flattened components and the artwork.
-function flatten () {
-  const report = { seams: 0, seamsOnHyphen: 0, softHyphens: 0, citations: 0, deadLinks: 0 }
+function flatten (opts) {
+  const report = { seams: 0, seamsOnHyphen: 0, softHyphens: 0, citations: 0, deadLinks: 0, lists: 0, listRows: 0 }
   const art = []
   const emblems = []
 
@@ -127,6 +138,37 @@ function flatten () {
     if (!head.className) head.removeAttribute('class')
   })
   document.querySelectorAll('p.lead-rest').forEach(function (p) { p.removeAttribute('class') })
+
+  // --- long two-column tables become lists -----------------------------------
+  if (opts.listRows > 0) {
+    document.querySelectorAll('table').forEach(function (table) {
+      const rows = Array.prototype.slice.call(table.querySelectorAll('tr'))
+      if (rows.length <= opts.listRows) return
+      const plain = rows.every(function (row) {
+        return row.children.length === 2 && Array.prototype.every.call(row.children, function (cell) {
+          return !cell.hasAttribute('colspan') && !cell.hasAttribute('rowspan')
+        })
+      })
+      if (!plain || table.querySelector('table')) return
+      const list = document.createElement('div')
+      list.className = 'directory'
+      rows.forEach(function (row) {
+        const head = row.children[0].tagName === 'TH' && row.children[1].tagName === 'TH'
+        const item = document.createElement('div')
+        item.className = head ? 'directory-head' : 'directory-row'
+        ;['directory-term', 'directory-text'].forEach(function (name, i) {
+          const line = document.createElement('p')
+          line.className = name
+          while (row.children[i].firstChild) line.appendChild(row.children[i].firstChild)
+          item.appendChild(line)
+        })
+        list.appendChild(item)
+        if (!head) report.listRows += 1
+      })
+      table.replaceWith(list)
+      report.lists += 1
+    })
+  }
 
   // --- citations and links that land nowhere --------------------------------
   document.querySelectorAll('sup.cite').forEach(function (sup) {
@@ -379,7 +421,7 @@ function fontFaces () {
   const reader = await browser.newContext({ javaScriptEnabled: false })
   const page = await reader.newPage()
   await page.goto('file://' + source, { waitUntil: 'domcontentloaded' })
-  const book = await page.evaluate(flatten)
+  const book = await page.evaluate(flatten, { listRows: args['list-rows'] === undefined ? 12 : Number(args['list-rows']) })
   await reader.close()
 
   fs.mkdirSync(path.join(outDir, 'images'), { recursive: true })
@@ -469,5 +511,6 @@ function fontFaces () {
   console.log('  citation marks       ' + r.citations + ' left as numbers')
   console.log('  links to nowhere     ' + r.deadLinks + ' unlinked, text kept')
   if (isbnNote) console.log('  ISBN                 ' + isbnNote)
+  if (r.lists) console.log('  tables made lists    ' + r.lists + ' (' + r.listRows + ' rows)')
   console.log('  figures drawn        ' + book.art.length + ', part emblems ' + book.emblems.length + (cover ? ', cover' : ''))
 })()
