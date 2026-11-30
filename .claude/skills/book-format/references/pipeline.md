@@ -66,7 +66,18 @@ node scripts/flatten-for-epub.js --content content/<book> --out content/<book>-e
 node scripts/make-epub.js --content content/<book>-epub \
   --css themes/aalai-textbook/epub.css --out <book>.epub
 java -jar epubcheck.jar <book>.epub      # not in the repository; fetch it
+python3 scripts/check-epub.py <book>.epub              # structure, when EPUBCheck cannot be run
+python3 scripts/compare-epub-to-pdf.py <book>.epub <proof>.pdf
 ```
+
+`compare-epub-to-pdf.py` is the check that the flattening lost nothing. It
+looks for every block of the EPUB in the proof's text and lists whatever in
+the proof no block accounts for; what is left should be page numbers, running
+furniture and the labels inside figures. It found an entry's whole opening
+paragraph missing from an EPUB once: an editor join had put the paragraph
+inside the hidden `topic-head` line that feeds the running head, and the
+flattening removes those lines. A word count would have been 60 words out in
+300,000.
 
 The EPUB still never forks from the designed book directly. It forks from the
 designed book *with the design taken back out*, which is a different thing and

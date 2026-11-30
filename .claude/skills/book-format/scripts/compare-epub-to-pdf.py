@@ -20,7 +20,14 @@ full stop, or a comma that should be a semicolon, still shows.
     EPUB -> PDF   every block of the EPUB (paragraph, heading, list item,
                   table cell, caption) is looked for in the PDF's text, in
                   order. A block the page furniture or a figure interrupts is
-                  accepted in two pieces. Anything else is listed.
+                  accepted in two pieces. Failing that it is looked for again
+                  with figures and stops left out, in up to six pieces near
+                  where it should be: pdftotext reads a raised reference
+                  number that starts a line before the line it belongs to,
+                  and reads the foot of one column after the head of the
+                  next. Those are counted apart ("letters agree") because
+                  their numbers and stops were not compared. Anything else
+                  is listed, with what each side says where they part.
     PDF -> EPUB   whatever in the PDF no block of the EPUB accounted for is
                   listed, longest first. Running heads and feet are left out
                   by position (--head, --foot). What remains should be page
@@ -146,6 +153,40 @@ def main():
     blocks = epub_blocks(args.epub)
     stream, pages = pdf_stream(args.pdf, args.head, args.foot)
     covered = bytearray(len(stream))
+    # The same text with figures and stops left out, and where each of its
+    # characters is in the full text.
+    LOOSE = set('0123456789,.;:')
+    back = [i for i, ch in enumerate(stream) if ch not in LOOSE]
+    loose = ''.join(stream[i] for i in back)
+
+    def loosen(text):
+        return ''.join(ch for ch in text if ch not in LOOSE)
+
+    def in_pieces(want, near):
+        """Spans of the loose text that make up `want`, or None."""
+        from bisect import bisect_left
+        centre = bisect_left(back, near)
+        lo_edge, hi_edge = max(0, centre - 25000), min(len(loose), centre + 25000)
+        spans = []
+        done = 0
+        while done < len(want):
+            if len(spans) == 6:
+                return None
+            least = min(10, len(want) - done)
+            lo, hi, best = least, len(want) - done, None
+            while lo <= hi:
+                mid = (lo + hi) // 2
+                p = loose.find(want[done:done + mid], lo_edge, hi_edge)
+                if p >= 0:
+                    best = (p, mid)
+                    lo = mid + 1
+                else:
+                    hi = mid - 1
+            if not best:
+                return None
+            spans.append(best)
+            done += best[1]
+        return spans
 
     def where(at):
         sheet = pages[min(at, len(pages) - 1)]
@@ -155,7 +196,7 @@ def main():
         covered[at:at + length] = b'\x01' * length
 
     cursor = 0
-    whole = pieces = 0
+    whole = pieces = reordered = 0
     missing = []
     for name, text in blocks:
         want = squash(text)
@@ -192,15 +233,28 @@ def main():
                 pieces += 1
                 cursor = rest + len(want) - cut
                 continue
-        missing.append((name, text.strip(), best))
-
-    print('%d blocks of text in the EPUB: %d found whole in the PDF, %d found in two pieces, %d not found' % (
-        whole + pieces + len(missing), whole, pieces, len(missing)))
-    for name, text, best in missing[:args.show]:
-        note = ''
+        spans = in_pieces(loosen(want), cursor)
+        if spans:
+            for p, length in spans:
+                take(back[p], back[p + length - 1] - back[p] + 1)
+            reordered += 1
+            continue
+        # Where it stops matching: what each side says next.
+        at_pdf = None
         if best:
-            note = '  [matches as far as: …%s]' % squash(text)[max(0, best[0] - 30):best[0]]
-        print('  NOT IN PDF  %s  “%s”%s' % (name, re.sub(r'\s+', ' ', text)[:140], note))
+            at_pdf = stream[best[1] + best[0]:best[1] + best[0] + 70]
+        missing.append((name, text.strip(), best, at_pdf))
+
+    print('%d blocks of text in the EPUB: %d found whole in the PDF, %d in two pieces, %d where the letters agree '
+          'and the PDF reads its lines or reference numbers in another order, %d not found' % (
+              whole + pieces + reordered + len(missing), whole, pieces, reordered, len(missing)))
+    for name, text, best, at_pdf in missing[:args.show]:
+        print('  NOT IN PDF  %s  “%s”' % (name, re.sub(r'\s+', ' ', text)[:110]))
+        if best:
+            want = squash(text)
+            print('      agrees as far as  …%s' % want[max(0, best[0] - 40):best[0]])
+            print('      EPUB goes on      %s' % want[best[0]:best[0] + 70])
+            print('      PDF goes on       %s' % at_pdf)
 
     runs = []
     start = None
