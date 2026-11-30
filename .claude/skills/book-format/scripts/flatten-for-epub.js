@@ -54,6 +54,10 @@ if (args.help || !args.content || !args.out) {
     '                   Never modified.',
     '  --out <dir>      Where the flattened book goes: index.html and images/.',
     '  --no-cover       Do not draw a cover image.',
+    '  --isbn <n>       The ISBN of the ebook edition. The designed book prints',
+    '                   the print edition\'s number; each format has its own,',
+    '                   and this one replaces it wherever it is printed.',
+    '                   Pass the same number to make-epub.js --isbn.',
     '',
     'Then: node make-epub.js --content <out dir> --css <stylesheet> --fonts <dir>'
   ].join('\n'))
@@ -426,10 +430,35 @@ function fontFaces () {
     return '<div class="' + c.classes.join(' ') + '" data-header="' + esc(c.title) + '"' +
       (c.level > 1 ? ' data-level="' + c.level + '"' : '') + '>\n' + c.html.trim() + '\n</div>'
   }).join('\n\n')
+  // --- the ISBN of this edition ---------------------------------------------------
+  // An ISBN names one format of a book. The designed book carries the print
+  // number on its copyright page, and an EPUB that repeats it claims to be the
+  // paperback. Refuse a number whose check digit is wrong, and refuse to
+  // guess when the book prints more than one number.
+  let isbnNote = ''
+  let flatBody = body
+  if (args.isbn) {
+    const wanted = String(args.isbn).trim()
+    const digits = wanted.replace(/[^0-9]/g, '')
+    const sum = digits.split('').reduce(function (t, d, i) { return t + Number(d) * (i % 2 ? 3 : 1) }, 0)
+    if (digits.length !== 13 || sum % 10 !== 0) {
+      console.error('--isbn ' + wanted + ' is not a valid ISBN-13 (check digit).')
+      process.exit(1)
+    }
+    const printed = flatBody.match(/97[89][-\u2010\u2011 ]?\d[-\u2010\u2011 \d]{8,14}\d/g) || []
+    const distinct = Array.from(new Set(printed.map(function (n) { return n.replace(/[^0-9]/g, '') })))
+    if (distinct.length !== 1) {
+      console.error('--isbn: the book prints ' + distinct.length + ' different ISBNs (' + printed.join(', ') +
+        '); wanted exactly one to replace.')
+      process.exit(1)
+    }
+    flatBody = flatBody.replace(/97[89][-\u2010\u2011 ]?\d[-\u2010\u2011 \d]{8,14}\d/g, wanted)
+    isbnNote = printed[0] + ' → ' + wanted + ', ' + printed.length + ' place' + (printed.length === 1 ? '' : 's')
+  }
   fs.writeFileSync(path.join(outDir, 'index.html'),
     '<!DOCTYPE html>\n<html lang="' + book.lang + '">\n<head>\n<meta charset="utf-8">\n<title>' +
     esc(book.title) + '</title>\n' + (cover ? '<meta name="cover" content="' + cover + '">\n' : '') +
-    '</head>\n<body>\n' + body + '\n</body>\n</html>\n')
+    '</head>\n<body>\n' + flatBody + '\n</body>\n</html>\n')
 
   const r = book.report
   console.log('Flattened ' + path.relative(root, source) + ' → ' + path.relative(root, outDir))
@@ -439,5 +468,6 @@ function fontFaces () {
   console.log('  soft hyphens removed ' + r.softHyphens)
   console.log('  citation marks       ' + r.citations + ' left as numbers')
   console.log('  links to nowhere     ' + r.deadLinks + ' unlinked, text kept')
+  if (isbnNote) console.log('  ISBN                 ' + isbnNote)
   console.log('  figures drawn        ' + book.art.length + ', part emblems ' + book.emblems.length + (cover ? ', cover' : ''))
 })()
