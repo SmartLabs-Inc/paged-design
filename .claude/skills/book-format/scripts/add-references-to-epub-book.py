@@ -11,12 +11,19 @@ references, and each number in the text goes to its entry.
 What it does to <flattened>/index.html, in place:
 
     citations   every number inside <sup class="cite"> becomes a link to its
-                entry, and carries an id so the entry can link back
+                entry
     the list    one component per part, under the book's References page in
                 the navigation; inside it, a heading for each chapter and
                 under that the sources FIRST cited in that chapter, in
-                number order. Each entry's number links back to the place it
-                was first cited.
+                number order.
+
+The links go one way, from the number to the entry, and that is deliberate.
+Kindle reads a pair of links that point at each other as a footnote and its
+note: it answers a tap with a pop-up instead of going anywhere, and Kindle
+Previewer, which does not draw the pop-up, answers with nothing at all. Amazon's
+guidelines say as much: a link that is not a footnote must not be answered
+by a link back. A reader returns with the reader's own Back. --back-links
+puts the return link on each entry's number for a reader that is not Kindle.
 
 What it will not do: change an entry, with one exception that has to be
 asked for. --strip-keys removes a citation key left at the head of an entry
@@ -93,6 +100,9 @@ def main():
     ap.add_argument('--strip-keys', action='store_true',
                     help='remove a citation key that leads an entry ("[@f03-r101]: Author ..."): '
                          'the manuscript\'s own bookkeeping, not part of the reference')
+    ap.add_argument('--back-links', action='store_true',
+                    help='also link each entry back to its first citation. NOT for Kindle: it turns '
+                         'every citation into a pop-up footnote')
     ap.add_argument('--after-class', default='references-notice',
                     help='class of the component the list goes after (the book\'s own References page)')
     args = ap.parse_args()
@@ -151,7 +161,9 @@ def main():
                 if n not in first_seen:
                     first_seen[n] = (i, ident)
                 linked += 1
-                return '<a id="%s" href="#ref-%d">%d</a>' % (ident, n, n)
+                if args.back_links:
+                    return '<a id="%s" href="#ref-%d">%d</a>' % (ident, n, n)
+                return '<a href="#ref-%d">%d</a>' % (n, n)
             return '<sup class="cite">' + re.sub(r'\d+', one, inner) + '</sup>'
 
         pieces.append(book[cursor:m.start()])
@@ -178,8 +190,12 @@ def main():
             if chapter != part:
                 out.append('<h3 class="references-chapter">%s</h3>' % chapter)
             for n in sorted(by_part[part][(i, chapter)]):
-                out.append('<p class="reference" id="ref-%d"><a class="reference-number" href="#%s">%d.</a> %s</p>' % (
-                    n, first_seen[n][1], n, html[n]))
+                if args.back_links:
+                    out.append('<p class="reference" id="ref-%d"><a class="reference-number" href="#%s">%d.</a> %s</p>' % (
+                        n, first_seen[n][1], n, html[n]))
+                else:
+                    out.append('<p class="reference" id="ref-%d"><span class="reference-number">%d.</span> %s</p>' % (
+                        n, n, html[n]))
         out.append('</div>')
         blocks.append('\n'.join(out))
 
