@@ -93,6 +93,11 @@ h3 { font-size: 1.15em; font-weight: bold; margin: 1.3em 0 0.5em; }
 }
 p.standfirst { font-style: italic; }
 
+/* A heading and the block under it (flatten-for-epub.js boxes them). Kindle
+   keeps a box whole where it will not keep a heading with its paragraph. */
+div.keep-together { page-break-inside: avoid; break-inside: avoid; }
+.panel { page-break-inside: avoid; break-inside: avoid; }
+
 /* --- an entry ------------------------------------------------------------- */
 .entry { margin: 0 0 1.6em; }
 h4.entry-name {

@@ -36,6 +36,9 @@
 //                         apart from the book, so in the book they are keys,
 //                         not links; a link that goes nowhere is worse.
 //   contents              Kept as a marker only. An EPUB has real navigation.
+//   headings              Each entry name, topic head and label is boxed
+//                         with the block under it (`.keep-together`), which
+//                         the stylesheet asks readers not to break.
 //   tables as pictures    With --tables image, every table that is still a
 //                         table is drawn to PNG in the print table's own
 //                         style. Kindle lays tables out itself and cannot be
@@ -105,7 +108,7 @@ if (!fs.existsSync(source)) {
 
 // Runs in the browser. Returns the flattened components and the artwork.
 function flatten (opts) {
-  const report = { seams: 0, seamsOnHyphen: 0, softHyphens: 0, citations: 0, deadLinks: 0, lists: 0, listRows: 0 }
+  const report = { seams: 0, seamsOnHyphen: 0, softHyphens: 0, citations: 0, deadLinks: 0, lists: 0, listRows: 0, kept: 0 }
   const art = []
   const emblems = []
 
@@ -383,6 +386,31 @@ function flatten (opts) {
     if (title) { const fresh = rename(title, 'h1'); fresh.removeAttribute('title') }
   })
 
+  // --- a heading stays with what it heads ---------------------------------------
+  // `page-break-after: avoid` on a heading is the rule everywhere else and
+  // Kindle does not keep it: an entry's name was left alone at the foot of a
+  // screen with its entry overleaf. What Kindle does honour is
+  // `page-break-inside: avoid` on a box, so the heading goes in one with the
+  // first block under it (and any heading between, as an entry name over a
+  // label). If the two do not fit what is left of a screen they go over
+  // together. A long list is not boxed with its heading: a box taller than
+  // the screen cannot be kept whole and is not worth asking for.
+  document.querySelectorAll('h3, h4, h5').forEach(function (h) {
+    if (h.closest('.keep-together, .panel, .part-opener, .part-opener-pictured, .directory, nav')) return
+    const holder = h.parentElement
+    if (holder && /break-inside\s*:\s*avoid/.test(holder.getAttribute('style') || '')) return
+    const group = [h]
+    let node = h.nextElementSibling
+    while (node && (emptyAnchor(node) || /^H[3-6]$/.test(node.tagName))) { group.push(node); node = node.nextElementSibling }
+    if (!node || node.classList.contains('directory')) return
+    group.push(node)
+    const box = document.createElement('div')
+    box.className = 'keep-together'
+    h.parentNode.insertBefore(box, h)
+    group.forEach(function (n) { box.appendChild(n) })
+    report.kept += 1
+  })
+
   // --- build attributes --------------------------------------------------------
   document.querySelectorAll('[data-new], [data-wrap]').forEach(function (el) {
     el.removeAttribute('data-new'); el.removeAttribute('data-wrap')
@@ -637,6 +665,7 @@ function fontFaces () {
   console.log('  citation marks       ' + r.citations + ' left as numbers')
   console.log('  links to nowhere     ' + r.deadLinks + ' unlinked, text kept')
   if (isbnNote) console.log('  ISBN                 ' + isbnNote)
+  console.log('  headings boxed       ' + r.kept + ' with the block under them, so a screen cannot end on one')
   if (r.lists) console.log('  tables made lists    ' + r.lists + ' (' + r.listRows + ' rows)')
   if (book.tables.length) {
     console.log('  tables drawn         ' + book.tables.length +
