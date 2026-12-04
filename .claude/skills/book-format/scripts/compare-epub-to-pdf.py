@@ -66,6 +66,9 @@ class Blocks(HTMLParser):
         self.out = []
         self.buf = []
         self.skip = 0
+        self.skip_classes = set()
+        self.skipped_tag = []
+        self.skipped = 0
 
     def flush(self):
         text = ''.join(self.buf)
@@ -76,10 +79,27 @@ class Blocks(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag in ('script', 'style', 'title', 'head'):
             self.skip += 1
+        # --skip-class: blocks the print book does not have by design
+        # (a reference list the ebook carries and the print edition does not).
+        classes = (dict(attrs).get('class') or '').split()
+        if self.skip_classes and tag in BLOCKS and any(c in self.skip_classes for c in classes):
+            self.flush()
+            self.skipped_tag.append(tag)
+            self.skip += 1
+            self.skipped += 1
+            return
+        if self.skipped_tag and tag == self.skipped_tag[-1]:
+            self.skipped_tag.append(tag)
         if tag in BLOCKS:
             self.flush()
 
     def handle_endtag(self, tag):
+        if self.skipped_tag and tag == self.skipped_tag[-1]:
+            self.skipped_tag.pop()
+            if not self.skipped_tag:
+                self.skip = max(0, self.skip - 1)
+                self.buf = []
+            return
         if tag in ('script', 'style', 'title', 'head'):
             self.skip = max(0, self.skip - 1)
             self.buf = []
@@ -91,7 +111,10 @@ class Blocks(HTMLParser):
             self.buf.append(data)
 
 
-def epub_blocks(path):
+SKIPPED = [0]
+
+
+def epub_blocks(path, skip_classes=()):
     """Every block of text in the EPUB, in reading order, with the file it is in."""
     z = zipfile.ZipFile(path)
     container = z.read('META-INF/container.xml').decode('utf8')
@@ -111,8 +134,10 @@ def epub_blocks(path):
             continue
         name = normpath(join(dirname(opf), href))
         parser = Blocks()
+        parser.skip_classes = set(skip_classes)
         parser.feed(z.read(name).decode('utf8'))
         parser.flush()
+        SKIPPED[0] += parser.skipped
         blocks += [(name.split('/')[-1], text) for text in parser.out]
     return blocks
 
@@ -146,11 +171,15 @@ def main():
     ap.add_argument('--head', type=float, default=45)
     ap.add_argument('--foot', type=float, default=680)
     ap.add_argument('--offset', type=int, default=0, help='PDF pages before page 1, to print book pages')
+    ap.add_argument('--skip-class', action='append', default=[],
+                    help='leave out blocks of this class (may be given more than once)')
     ap.add_argument('--show', type=int, default=40)
     ap.add_argument('--min', type=int, default=30, help='shortest unaccounted run of the PDF worth listing')
     args = ap.parse_args()
 
-    blocks = epub_blocks(args.epub)
+    blocks = epub_blocks(args.epub, args.skip_class)
+    if args.skip_class:
+        print('%d blocks left out by class (%s)' % (SKIPPED[0], ', '.join(args.skip_class)))
     stream, pages = pdf_stream(args.pdf, args.head, args.foot)
     covered = bytearray(len(stream))
     # The same text with figures and stops left out, and where each of its

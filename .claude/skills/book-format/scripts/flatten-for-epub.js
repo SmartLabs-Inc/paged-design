@@ -202,7 +202,23 @@ function flatten (opts) {
       img.setAttribute('src', name)
       img.setAttribute('alt', (caption ? caption.textContent.replace(/\s+/g, ' ').trim() : 'Table') + ' (table shown as an image)')
       img.className = 'table-art'
+      // The reference numbers in the table are now part of a picture and
+      // cannot be tapped. They are set again under it, once each and in the
+      // order they appear, where they can be.
+      const numbers = []
+      table.querySelectorAll('sup.cite').forEach(function (sup) {
+        (sup.textContent.match(/\d+/g) || []).forEach(function (n) { if (numbers.indexOf(n) === -1) numbers.push(n) })
+      })
       table.replaceWith(img)
+      if (numbers.length) {
+        const line = document.createElement('p')
+        line.className = 'table-cites'
+        const sup = document.createElement('sup')
+        sup.className = 'cite'
+        sup.textContent = numbers.join(', ')
+        line.appendChild(sup)
+        img.insertAdjacentElement('afterend', line)
+      }
     })
   }
 
