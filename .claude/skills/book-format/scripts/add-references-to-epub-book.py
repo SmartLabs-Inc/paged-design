@@ -17,13 +17,23 @@ What it does to <flattened>/index.html, in place:
                 under that the sources FIRST cited in that chapter, in
                 number order.
 
-The links go one way, from the number to the entry, and that is deliberate.
-Kindle reads a pair of links that point at each other as a footnote and its
-note: it answers a tap with a pop-up instead of going anywhere, and Kindle
-Previewer, which does not draw the pop-up, answers with nothing at all. Amazon's
-guidelines say as much: a link that is not a footnote must not be answered
-by a link back. A reader returns with the reader's own Back. --back-links
-puts the return link on each entry's number for a reader that is not Kindle.
+Which way the links go decides what Kindle does with a tap, and it was
+learned in three proofs:
+
+    one way            the number goes to the entry and the reader is left at
+                       the back of the book with no return. (Default; right
+                       for a reader that has its own Back.)
+    --back-links       every citation has an id, and its entry carries a link
+                       back to it: the entry's number to the first place it
+                       is cited, and a small letter (a, b, c ...) to each
+                       place when there is more than one. Kindle reads a
+                       link that is answered by a link back as a note and
+                       opens the entry in a pop-up window over the page,
+                       which is what a reader of a reference book wants.
+
+A link back to the first citation only is the worst of both: the first
+citation of a source pops up and every later one of the same source goes to
+the end of the book. One source in this book is cited twenty-four times.
 
 What it will not do: change an entry, with one exception that has to be
 asked for. --strip-keys removes a citation key left at the head of an entry
@@ -74,6 +84,15 @@ def read_entries(path, heading):
     return entries
 
 
+def letters(k):
+    """1 -> a, 26 -> z, 27 -> aa."""
+    out = ''
+    while k > 0:
+        k, r = divmod(k - 1, 26)
+        out = chr(97 + r) + out
+    return out
+
+
 def to_html(entries):
     """One pandoc run for all of them: each entry a paragraph led by a marker."""
     source = '\n\n'.join('REFMARK%dENDMARK %s' % (n, entries[n]) for n in sorted(entries))
@@ -101,8 +120,8 @@ def main():
                     help='remove a citation key that leads an entry ("[@f03-r101]: Author ..."): '
                          'the manuscript\'s own bookkeeping, not part of the reference')
     ap.add_argument('--back-links', action='store_true',
-                    help='also link each entry back to its first citation. NOT for Kindle: it turns '
-                         'every citation into a pop-up footnote')
+                    help='give every citation a link back from its entry, so that Kindle opens the '
+                         'entry in a pop-up window instead of leaving the reader at the back of the book')
     ap.add_argument('--after-class', default='references-notice',
                     help='class of the component the list goes after (the book\'s own References page)')
     args = ap.parse_args()
@@ -162,7 +181,7 @@ def main():
                     first_seen[n] = (i, ident)
                 linked += 1
                 if args.back_links:
-                    return '<a id="%s" href="#ref-%d">%d</a>' % (ident, n, n)
+                    return '<a id="%s" epub:type="noteref" href="#ref-%d">%d</a>' % (ident, n, n)
                 return '<a href="#ref-%d">%d</a>' % (n, n)
             return '<sup class="cite">' + re.sub(r'\d+', one, inner) + '</sup>'
 
@@ -191,8 +210,12 @@ def main():
                 out.append('<h3 class="references-chapter">%s</h3>' % chapter)
             for n in sorted(by_part[part][(i, chapter)]):
                 if args.back_links:
-                    out.append('<p class="reference" id="ref-%d"><a class="reference-number" href="#%s">%d.</a> %s</p>' % (
-                        n, first_seen[n][1], n, html[n]))
+                    returns = ''
+                    if counts[n] > 1:
+                        returns = ' <span class="reference-returns">' + ' '.join(
+                            '<a href="#cite-%d-%d">%s</a>' % (n, k, letters(k)) for k in range(1, counts[n] + 1)) + '</span>'
+                    out.append('<p class="reference" id="ref-%d"><a class="reference-number" href="#%s">%d.</a>%s %s</p>' % (
+                        n, first_seen[n][1], n, returns, html[n]))
                 else:
                     out.append('<p class="reference" id="ref-%d"><span class="reference-number">%d.</span> %s</p>' % (
                         n, n, html[n]))

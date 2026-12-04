@@ -183,6 +183,9 @@ h3.references-chapter { font-size: 1.05em; margin: 1.6em 0 0.6em; color: #137C7A
 p.reference { margin: 0 0 0.7em; text-align: left; font-size: 0.92em; -webkit-hyphens: none; hyphens: none; }
 p.reference a { word-wrap: break-word; overflow-wrap: break-word; }
 a.reference-number, span.reference-number { font-family: sans-serif; font-weight: bold; color: #137C7A; }
+/* The letters that return to each place a source is cited: a b c. */
+span.reference-returns { font-family: sans-serif; font-size: 0.85em; }
+span.reference-returns a { color: #137C7A; text-decoration: none; }
 
 /* The reference numbers of a table that is a picture, set again as links. */
 p.table-cites { margin: 0.5em 0 0; text-align: left; }
