@@ -1,0 +1,331 @@
+/* The textbook, reflowable.
+ *
+ * The print theme sets a page. This sets a document and leaves the page to
+ * the reader: their device chooses the measure, the face and the size. What
+ * is carried over is what makes the book recognisable without any of those:
+ * the teal, sans labels over a serif text, the numbered entry names, the
+ * washed boxes, the navy table heads.
+ *
+ * Five rules this file keeps, each learned from a reader that broke one.
+ *
+ * Every size is relative. An absolute size is a size the reader cannot
+ * change, and on a phone 9.6pt is not a size at all.
+ *
+ * Nothing depends on the page being white, and no colour is transparent.
+ * Text is never given a dark colour of its own, and a colour is only fixed
+ * where its background is fixed with it: the entry number, a list's head.
+ * A wash is an opaque pale colour, not a few per cent of teal: Kindle picks
+ * the text colour for a coloured box itself, from the box's colour, and it
+ * reads rgba(19,124,122,0.09) as teal. It set white type on what it then
+ * drew as a pale wash, and every standfirst in the book vanished.
+ *
+ * The running text is the reader's, untouched. No face, no size, no line
+ * height and no margins on body or on a plain paragraph. Kindle asks for
+ * exactly this (body text "must use the default font size and line height"),
+ * and what it does with a book that sets them anyway is what a reviewer
+ * called weird and huge: the embedded text face replaced the reader's own as
+ * the "publisher font", larger on the body than the one they had chosen.
+ *
+ * No embedded type at all. An earlier version carried Charis SIL and Source
+ * Sans 3, which are open-licensed, so it could. But three weights of one
+ * family is more than Kindle maps (it knows normal and bold; a 600 face can
+ * land on either), and the gain was a look most readers override. Labels
+ * and tables ask for the device's sans by its generic name. Windorse, the
+ * print display face, was never embedded: putting a licensed file in an
+ * EPUB is handing it to everyone who buys the book.
+ *
+ * Text in a narrow box is ragged, never justified. Kindle justifies by
+ * default, and a table cell eleven characters wide, justified, is three
+ * words and two holes. Cells, list rows, captions, headings and the index
+ * all say left.
+ */
+
+p { margin-top: 0; margin-bottom: 0.75em; text-indent: 0; }
+strong { font-weight: bold; }
+a { color: #137C7A; text-decoration: none; }
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: sans-serif;
+  line-height: 1.25;
+  text-align: left;
+  -webkit-hyphens: none;
+  hyphens: none;
+  page-break-after: avoid;
+  break-after: avoid;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+/* A chapter title in the front and back matter. */
+h1 {
+  font-size: 1.5em;
+  font-weight: bold;
+  margin: 1.2em 0 0.8em;
+  padding-top: 0.4em;
+  border-top: 0.16em solid #137C7A;
+}
+
+/* A section: "II. Tissue Repair, Skin, and Anti-Aging". */
+h2 {
+  font-size: 1.35em;
+  font-weight: bold;
+  margin: 1.2em 0 0.8em;
+  padding-top: 0.4em;
+  border-top: 0.16em solid #137C7A;
+}
+
+h3 { font-size: 1.15em; font-weight: bold; margin: 1.3em 0 0.5em; }
+
+/* --- the box under a section title -------------------------------------- */
+/* A rule down its side and no wash. The wash is where Kindle chose white
+   type (see the head of this file); an opaque one would probably hold, and
+   "probably" is not good enough for the paragraph that opens every topic. */
+.panel {
+  margin: 1.2em 0 1.3em;
+  padding: 0.8em 1em 0.2em;
+  border-left: 0.22em solid #137C7A;
+}
+.panel h3 {
+  font-size: 0.95em;
+  font-weight: bold;
+  color: #137C7A;
+  margin: 0 0 0.5em;
+}
+p.standfirst { font-style: italic; }
+
+/* A heading and the block under it (flatten-for-epub.js boxes them). Kindle
+   keeps a box whole where it will not keep a heading with its paragraph. */
+div.keep-together { page-break-inside: avoid; break-inside: avoid; }
+.panel { page-break-inside: avoid; break-inside: avoid; }
+
+/* --- an entry ------------------------------------------------------------- */
+.entry { margin: 0 0 1.6em; }
+h4.entry-name {
+  font-size: 1.1em;
+  font-weight: bold;
+  margin: 1.8em 0 0.5em;
+  padding-bottom: 0.25em;
+  border-bottom: 0.06em solid #137C7A;
+}
+.entry-number {
+  padding: 0.05em 0.4em;
+  margin-right: 0.35em;
+  font-size: 0.8em;
+  color: #FFFFFF;
+  background-color: #137C7A;
+}
+
+/* The label over a group of paragraphs: APPLICATIONS. */
+h5.label {
+  font-size: 0.8em;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #137C7A;
+  margin: 1.5em 0 0.4em;
+}
+
+sup.cite, sup {
+  font-family: sans-serif;
+  font-size: 0.7em;
+  line-height: 1;
+  vertical-align: super;
+  color: #137C7A;
+}
+
+/* --- tables --------------------------------------------------------------- */
+/* A table that fits a screen is kept whole with its title. One that cannot
+   (the long directories) is not a table here: flatten-for-epub.js makes it a
+   list, below. */
+.table-figure { margin: 1.4em 0 1.6em; page-break-inside: avoid; break-inside: avoid; }
+/* Fixed layout and breakable words: a five-column table on a phone has
+   columns narrower than "Conventional", and a table that cannot shrink below
+   its longest words runs off the side of the screen. */
+table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  margin: 0;
+  font-family: sans-serif;
+  font-size: 0.9em;
+}
+tr { page-break-inside: avoid; break-inside: avoid; }
+th {
+  padding: 0.35em 0.35em;
+  text-align: left;
+  vertical-align: bottom;
+  font-weight: bold;
+  color: #FFFFFF;
+  background-color: #0D2035;
+  border: 0.06em solid #0D2035;
+}
+th, td { overflow-wrap: break-word; word-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+td {
+  padding: 0.35em 0.35em;
+  text-align: left;
+  vertical-align: top;
+  border: 0.06em solid #9AA3AB;
+}
+td p, th p { margin: 0; text-align: left; }
+p.table-caption, p.figure-caption {
+  font-family: sans-serif;
+  font-size: 0.9em;
+  text-align: left;
+  -webkit-hyphens: none;
+  hyphens: none;
+}
+p.table-caption { margin: 0 0 0.45em; page-break-after: avoid; break-after: avoid; }
+
+/* --- the reference list ----------------------------------------------------- */
+sup.cite a { color: #137C7A; text-decoration: none; }
+h2.references-part { margin-top: 1em; }
+h3.references-chapter { font-size: 1.05em; margin: 1.6em 0 0.6em; color: #137C7A; }
+p.reference { margin: 0 0 0.7em; text-align: left; font-size: 0.92em; -webkit-hyphens: none; hyphens: none; }
+p.reference a { word-wrap: break-word; overflow-wrap: break-word; }
+a.reference-number, span.reference-number { font-family: sans-serif; font-weight: bold; color: #137C7A; }
+/* The letters that return to each place a source is cited: a b c. */
+span.reference-returns { font-family: sans-serif; font-size: 0.85em; }
+span.reference-returns a { color: #137C7A; text-decoration: none; }
+
+/* The reference numbers of a table that is a picture, set again as links. */
+p.table-cites { margin: 0.5em 0 0; text-align: left; }
+p.table-cites sup.cite { font-size: 0.8em; vertical-align: baseline; line-height: 1.6; }
+
+/* A table drawn as a picture (flatten-for-epub.js --tables image). */
+img.table-art { display: block; width: 100%; max-width: 100%; height: auto; margin: 0; }
+
+/* --- a directory: a long two-column table, as a list ----------------------- */
+.directory { margin: 0.4em 0 1.6em; }
+.directory-head {
+  margin: 0 0 0.6em;
+  padding: 0.4em 0.6em;
+  color: #FFFFFF;
+  background-color: #0D2035;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+.directory-head p { margin: 0; font-family: sans-serif; font-size: 0.85em; text-align: left; color: #FFFFFF; }
+.directory-head p.directory-text { font-weight: normal; }
+.directory-head p.directory-text strong { font-weight: normal; }
+.directory-row {
+  margin: 0;
+  padding: 0.45em 0 0.5em;
+  border-bottom: 0.06em solid #9AA3AB;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+p.directory-term {
+  margin: 0 0 0.15em;
+  font-family: sans-serif;
+  font-weight: bold;
+  text-align: left;
+  -webkit-hyphens: none;
+  hyphens: none;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+p.directory-text { margin: 0; text-align: left; }
+
+/* --- figures -------------------------------------------------------------- */
+.figure { margin: 1.5em 0 1.6em; text-align: center; page-break-inside: avoid; break-inside: avoid; }
+img.figure-art { max-width: 100%; height: auto; }
+p.figure-caption { margin: 0.6em 0 0; }
+p.figure-caption em { font-style: normal; font-weight: bold; }
+
+/* --- part openers --------------------------------------------------------- */
+/* The print opener as a picture, a page to itself, and the part's sections
+   as links after it. */
+div.part-page { margin: 0; padding: 0; text-align: center; page-break-after: always; break-after: page; }
+img.part-page { width: 100%; max-width: 100%; height: auto; margin: 0; }
+ol.part-contents-plain { font-size: 1em; margin: 1.5em 0 0; }
+ol.part-contents-plain li { color: inherit; margin: 0 0 0.7em; }
+ol.part-contents-plain a { color: #137C7A; }
+
+/* The print opener is a page of colour. Here it is a block of it, as tall as
+   its own content, because nothing in a reflowing book is a page. */
+.part-opener {
+  margin: 1em 0 1.5em;
+  padding: 2em 1.2em 1.6em;
+  color: #FFFFFF;
+  background-color: #137C7A;
+}
+.part-opener.part-2 { background-color: #23806C; }
+.part-opener.part-3 { background-color: #315E91; }
+.part-opener.part-4 { background-color: #B0741C; }
+.part-opener.part-5 { background-color: #8E7434; }
+img.part-emblem { display: block; width: 40%; height: auto; margin: 0 0 2em; }
+p.part-eyebrow {
+  font-family: sans-serif;
+  font-size: 0.8em;
+  font-weight: bold;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: left;
+  color: #FFFFFF;
+  margin: 0 0 0.5em;
+}
+.part-opener h1 {
+  font-size: 1.7em;
+  font-weight: bold;
+  line-height: 1.15;
+  color: #FFFFFF;
+  margin: 0 0 0.8em;
+  padding: 0 0 0.6em;
+  border: 0;
+  border-bottom: 0.05em solid #FFFFFF;
+}
+ol.part-contents {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: sans-serif;
+  text-align: left;
+  -webkit-hyphens: none;
+  hyphens: none;
+}
+ol.part-contents li { margin: 0 0 0.45em; color: #FFFFFF; text-align: left; }
+ol.part-contents a { color: #FFFFFF; }
+
+/* --- front matter --------------------------------------------------------- */
+.title-page { text-align: center; margin-top: 15%; }
+.title-page h1 { font-size: 1.8em; line-height: 1.15; text-align: center; border: 0; padding: 0; margin: 0 0 0.7em; }
+p.title-page-subtitle { font-style: italic; text-align: center; margin: 0 6% 2.4em; -webkit-hyphens: none; hyphens: none; }
+p.title-page-author {
+  font-family: sans-serif;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.copyright-page p { text-align: left; -webkit-hyphens: none; hyphens: none; }
+.dedication-page { text-align: center; margin-top: 15%; }
+.dedication-page h1 { border: 0; padding: 0; font-size: 0.9em; font-weight: bold; letter-spacing: 0.12em; text-transform: uppercase; text-align: center; color: #137C7A; margin-bottom: 2em; }
+.dedication-page p { font-style: italic; text-align: center; margin-bottom: 1.4em; -webkit-hyphens: none; hyphens: none; }
+
+dl.abbrev-list { margin: 0; }
+dl.abbrev-list dt { font-family: sans-serif; font-weight: bold; margin: 0.7em 0 0; text-align: left; }
+dl.abbrev-list dd { margin: 0 0 0 1.2em; text-align: left; }
+
+ul { padding-left: 1.3em; margin: 0 0 0.9em; }
+li { margin: 0 0 0.3em; }
+
+/* --- the index and the contents ------------------------------------------- */
+h2.index-letter {
+  border: 0;
+  margin: 1.4em 0 0.5em;
+  padding: 0.15em 0.55em;
+  font-size: 1em;
+  font-weight: bold;
+  color: #FFFFFF;
+  background-color: #137C7A;
+}
+ul.index-list { list-style: none; margin: 0 0 0.6em; padding: 0; -webkit-hyphens: none; hyphens: none; }
+ul.index-list li { margin: 0 0 0.45em; text-align: left; }
+
+p.references-url { font-family: sans-serif; font-weight: bold; text-align: left; }
+
+nav ol { list-style: none; margin: 0; padding: 0; -webkit-hyphens: none; hyphens: none; }
+nav ol ol { margin: 0.3em 0 0.6em 1.2em; }
+nav li { margin: 0 0 0.4em; text-align: left; }
+nav > ol > li { font-family: sans-serif; font-weight: bold; }
+nav ol ol li { font-weight: normal; }
